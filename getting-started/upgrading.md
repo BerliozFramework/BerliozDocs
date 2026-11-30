@@ -82,6 +82,8 @@ before version 4. The last part only concerns you if you extend framework classe
   receives `QUERY` requests too: restrict `method` on routes that must not accept them, and reject a `QUERY` request
   without `Content-Type`, or use the `acceptQuery` route option. See [QUERY method](../http/routing.md#query-method).
 - **HTTP client redirections:** `QUERY` requests now keep their method and body on 301 and 302 redirections.
+- **Created resources** *(since version 3.4.1)*: If you relied on the client following `Location` on `201 Created`,
+  request the created resource explicitly. See [Redirect security](../components/http-client.md#redirect-security).
 - **HTTP client transport credentials:** The TLS client certificate of the context and the credential options of
   `CurlAdapter` (`CURLOPT_USERPWD`, `CURLOPT_XOAUTH2_BEARER`, `CURLOPT_COOKIE`...) are no longer sent once a redirect
   leaves the origin of the initial request. If a redirect to another origin needs them, list this origin in the
