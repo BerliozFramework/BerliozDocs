@@ -43,6 +43,17 @@ To help you, the factory is split into several traits:
 - `\Berlioz\Http\Message\Factory\UploadedFileFactoryTrait`
 - `\Berlioz\Http\Message\Factory\UriFactoryTrait`
 
+## Reading a stream
+
+> 🆕 **Info**: *Since version 3.4.1*
+>
+> `getContents()` reads from the current cursor to the end. After `read(2)` on a stream containing `abcdef`,
+> it returns `cdef`. A second `getContents()` returns `''`.
+
+Writing also advances the cursor. If you write `x` at the end of a stream and immediately call `getContents()`,
+you now get `''` instead of `x`. For a seekable stream, use `(string) $stream` to read the whole body, or call
+`$stream->rewind()` before `$stream->getContents()`. A non-seekable stream can only return its remaining bytes.
+
 ## Specialized Streams
 
 Beyond the base `Stream` class, several specialized stream implementations are available:

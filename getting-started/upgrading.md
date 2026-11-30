@@ -98,6 +98,9 @@ before version 4. The last part only concerns you if you extend framework classe
 - **Multipart bodies:** `MultipartStream` now throws an `InvalidArgumentException` for an invalid boundary, part
   header name or part header value, and percent-encodes `"`, `\`, CR and LF in field names and file names. See
   [HTTP Message](../components/http-message.md).
+- **Stream reads** *(since version 3.4.1)*: After `$stream->write('x')` at the end of a stream,
+  `$stream->getContents()` returns `''`. To read the whole body of a seekable stream, use `(string) $stream` or
+  call `rewind()` before `getContents()`. See [Reading a stream](../components/http-message.md#reading-a-stream).
 - **Malformed request bodies:** A malformed body of the incoming request, such as invalid JSON, now produces a `400`
   error instead of a `500`: the error handler configured for `400` renders it, and it is no longer written to the
   error log. `getParsedBody()` throws a `MalformedBodyException`, which extends `RuntimeException`, so existing
