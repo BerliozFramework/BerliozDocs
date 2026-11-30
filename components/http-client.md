@@ -88,7 +88,7 @@ List of options:
   (default: `[]`; since version 3.3; see [Redirect security](#redirect-security))
 - **sleepTime** (int): Minimum sleep time between requests in milliseconds (default: 0)
 - **logFile** (string|null): Log file path for request/response logging (default: null)
-- **exceptions** (bool): Throw exceptions on HTTP error status (4xx/5xx) (default: true)
+- **exceptions** (bool): Throw exceptions on HTTP error status (4xx/5xx) (default: true; see [Errors](#errors))
 - **retry** (int|false): Maximum number of retry attempts on network errors, or `false` to disable (default: 3)
 - **retryTime** (int): Wait time between retries in milliseconds (default: 1000)
 - **cookies** (null|false|CookiesManager): `null` to use the default cookie manager; `false` to disable automatic cookie
@@ -103,6 +103,53 @@ List of options:
 
 Array options override client defaults; headers are merged by name and `redirectSensitiveHeaders` is additive.
 Passing an `Options` object supplies a complete options object rather than merging it with client defaults.
+
+## Errors
+
+When a request fails, the client throws an exception of the `Berlioz\Http\Client\Exception` namespace. These
+exceptions implement the PSR-18 `Psr\Http\Client\ClientExceptionInterface`.
+
+| Exception | Thrown when | `getResponse()` |
+| --- | --- | --- |
+| `HttpException` | The response has a 4xx or 5xx status and the `exceptions` option is `true` | The response |
+| `NetworkException` | No response is received, after the last retry: DNS failure, refused connection, timeout | `null` |
+| `RequestException` | The request cannot be sent: malformed URL, invalid proxy, too many redirections | `null` |
+
+`NetworkException` and `RequestException` extend `HttpException`. If you catch them separately, catch them before
+`HttpException`. On each of them, `getRequest()` returns the request.
+
+### Error code
+
+`getCode()` tells you what failed:
+
+- If the exception has a response, it returns the HTTP status code.
+- If the cURL adapter reports the failure, it returns the cURL error number, for example `28`
+  (`CURLE_OPERATION_TIMEDOUT`) for a timeout or `7` (`CURLE_COULDNT_CONNECT`) for a refused connection
+  *(since version 3.4.1)*. Before version 3.4.1, it returns `0`.
+- In every other case, it returns `0`: a failure reported by the stream adapter, or an error the client detects
+  itself, such as an invalid proxy or too many redirections.
+
+```php
+use Berlioz\Http\Client\Adapter\CurlAdapter;
+use Berlioz\Http\Client\Client;
+use Berlioz\Http\Client\Exception\HttpException;
+use Berlioz\Http\Client\Exception\NetworkException;
+
+$client = new Client(adapter: new CurlAdapter([CURLOPT_TIMEOUT => 5]));
+
+try {
+    $response = $client->get('https://getberlioz.com');
+} catch (NetworkException $exception) {
+    if (CURLE_OPERATION_TIMEDOUT === $exception->getCode()) {
+        // The server did not answer within 5 seconds
+    }
+} catch (HttpException $exception) {
+    $status = $exception->getCode(); // 404, 500...
+}
+```
+
+> ⚠️ **Warning**: The error number is specific to the cURL adapter. If your code must also work with the stream
+> adapter, do not rely on it: the code is `0` and the `CURLE_*` constants only exist when the cURL extension is loaded.
 
 ## Proxy
 
