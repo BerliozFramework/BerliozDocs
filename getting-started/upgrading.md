@@ -101,6 +101,9 @@ before version 4. The last part only concerns you if you extend framework classe
 - **Stream reads** *(since version 3.4.1)*: After `$stream->write('x')` at the end of a stream,
   `$stream->getContents()` returns `''`. To read the whole body of a seekable stream, use `(string) $stream` or
   call `rewind()` before `getContents()`. See [Reading a stream](../components/http-message.md#reading-a-stream).
+- **Appending to a body** *(since version 3.4.1)*: A stream created from a string starts at position zero, so an
+  immediate `write()` overwrites the first bytes. To append to the existing body, call `$stream->seek(0, SEEK_END)`
+  before writing. See [Reading a stream](../components/http-message.md#reading-a-stream).
 - **Malformed request bodies:** A malformed body of the incoming request, such as invalid JSON, now produces a `400`
   error instead of a `500`: the error handler configured for `400` renders it, and it is no longer written to the
   error log. `getParsedBody()` throws a `MalformedBodyException`, which extends `RuntimeException`, so existing

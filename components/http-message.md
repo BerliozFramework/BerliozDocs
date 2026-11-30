@@ -54,6 +54,11 @@ Writing also advances the cursor. If you write `x` at the end of a stream and im
 you now get `''` instead of `x`. For a seekable stream, use `(string) $stream` to read the whole body, or call
 `$stream->rewind()` before `$stream->getContents()`. A non-seekable stream can only return its remaining bytes.
 
+A stream created from a string now starts at position zero. If you create a stream from `abc` and immediately
+write `de`, you get `dec` instead of `abcde`: `write()` replaces bytes at the cursor. To append, call
+`$stream->seek(0, SEEK_END)` before writing. This also applies when middleware adds markup to a response
+created with `new Response($html)`.
+
 ## Specialized Streams
 
 Beyond the base `Stream` class, several specialized stream implementations are available:
