@@ -16,6 +16,7 @@ documentation.
 
 | Version                    | Main new features                                                                        |
 |----------------------------|------------------------------------------------------------------------------------------|
+| [3.5](whats-new/v3-5.md)   | Streams read from the cursor, exact route paths, non-seekable request bodies             |
 | [3.4](whats-new/v3-4.md)   | Work after the response, deferred queues, HTTP `QUERY` method, encrypted SMTP connections |
 | [3.3](whats-new/v3-3.md)   | Secured reverse-proxy prefixes, custom form mapping, safer HTTP client redirections      |
 | [3.2](whats-new/v3-2.md)   | Redis and fallback cache drivers, database migrations, queue metrics endpoint            |
