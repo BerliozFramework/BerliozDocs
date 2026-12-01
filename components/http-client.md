@@ -277,8 +277,13 @@ value throws a `RequestException` naming the variable.
 
 > 🆕 **Info**: *Since version 3.3*
 
-The client follows responses with a `Location` header for status codes 201, 301, 302, 303, 307 and 308 by default.
+The client follows responses with a `Location` header for status codes 301, 302, 303, 307 and 308 by default.
 Set `followLocation` to `false` to return the response without following it.
+
+> 🆕 **Info**: *Since version 3.4.1*
+>
+> The client returns a `201 Created` response as received, including its body and `Location` header.
+> To fetch the created resource, send a separate request to the URI identified by `Location`.
 
 ### Origins and credentials
 
