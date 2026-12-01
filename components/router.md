@@ -79,6 +79,13 @@ $route = new \Berlioz\Router\Route('/path/{attributeName:\d+}');
 $route = new \Berlioz\Router\Route('/path/{attributeName::int}');
 ```
 
+> 🆕 **Info**: *Since version 3.4.1*
+>
+> Regular expressions in a path are only interpreted inside `{name:regex}` placeholders.
+> For example, change `/files/(css|js)/app` to `/files/{type:css|js}/app`, and `/assets/.*` to `/assets/{path:.*}`.
+> Remove manual escaping from literal text: write `/sitemap.xml` instead of `/sitemap\.xml`.
+> Optional segments still use `[...]`.
+
 Supported predefined types:
 
 - `int` (equivalent of `\d+`)
