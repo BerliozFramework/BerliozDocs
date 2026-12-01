@@ -64,6 +64,10 @@ features you use.
 - **Appending to a body:** A stream created from a string starts at position zero, so an immediate `write()`
   overwrites the first bytes. To append to the existing body, call `$stream->seek(0, SEEK_END)` before writing. See
   [Reading a stream](../components/http-message.md#reading-a-stream).
+- **Deleted Redis jobs:** `RedisQueue` now stores the metadata of each deleted job in its own key,
+  `<name>:deleted:<jobId>`, instead of the `<name>:deleted` hash. If you read this metadata directly in Redis, use
+  `GET <name>:deleted:<jobId>`, and fall back to `HGET <name>:deleted <jobId>` for the jobs deleted before the
+  upgrade. See [RedisQueue](../components/queue-manager.md#redisqueue).
 
 ---
 
