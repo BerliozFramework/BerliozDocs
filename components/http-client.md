@@ -41,6 +41,41 @@ $response = $client->sendRequest($request);
 print $response->getBody();
 ```
 
+#### Non-seekable request bodies
+
+> 🆕 **Info**: *Since version 3.4.1*
+
+If the body of your request is a stream that cannot be rewound, such as a socket or a pipe, the client copies it
+before it sends the request. The copy stays in memory up to 2 MB, then moves to a temporary file.
+
+```php
+use Berlioz\Http\Client\Client;
+use Berlioz\Http\Message\Request;
+use Berlioz\Http\Message\Stream;
+
+// Upload what a command-line script receives on its standard input
+$body = new Stream(fopen('php://stdin', 'r'));
+$request = new Request('POST', 'https://example.com/upload', $body);
+
+$client = new Client();
+$response = $client->sendRequest($request);
+```
+
+The client then handles the request like any other:
+
+- The `Content-Length` header matches the body.
+- The body is sent again on a retry, and on a redirect that keeps it (see [Request bodies](#request-bodies)).
+- The history and the HAR export contain the body.
+
+Keep these limits in mind:
+
+- The client reads the stream to its end before it sends anything. A stream that never ends blocks the request.
+- Your stream is consumed: you cannot read it again after the request.
+- If the client cannot read the stream completely, it throws a `RequestException` and sends nothing.
+
+> ℹ️ **Note**: An adapter that you call directly does not copy the body. It sends a non-seekable body from its
+> current position, and you must set the `Content-Length` header yourself.
+
 ### Get/Post/Query/Patch/Put/Delete/Options/Head/Connect/Trace
 
 Methods are available to send a request with a given HTTP method:
