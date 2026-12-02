@@ -512,6 +512,18 @@ reported by the `queue:size` command or the metrics endpoint.
 > `RedisQueue` accepts a `deletedJobsTtl` constructor argument to control how long the metadata of deleted jobs is kept
 > in Redis. Use `0` to disable expiration.
 
+> 🆕 **Info**: *Since version 3.5*
+>
+> The metadata of each deleted job is stored in its own key, `<name>:deleted:<jobId>`, which expires
+> `deletedJobsTtl` seconds after the deletion. Before 3.5, all the deleted jobs of a queue shared the
+> `<name>:deleted` hash, and each deletion restarted the expiry of the whole hash: on a busy queue, nothing expired.
+
+If you read this metadata directly in Redis, use `GET <name>:deleted:<jobId>`. For a job deleted before the upgrade
+to 3.5, fall back to `HGET <name>:deleted <jobId>`.
+
+The queue no longer writes to the `<name>:deleted` hash, which keeps the expiry it had. If `deletedJobsTtl` was `0`,
+this hash never expires: remove it with `DEL <name>:deleted` once you no longer need it.
+
 Tips:
 
 - For test isolation, use a dedicated Redis database and call `$redis->flushDb()` before/after your test suite.

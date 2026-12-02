@@ -45,7 +45,7 @@ To help you, the factory is split into several traits:
 
 ## Reading a stream
 
-> 🆕 **Info**: *Since version 3.4.1*
+> 🆕 **Info**: *Since version 3.5*
 >
 > `getContents()` reads from the current cursor to the end. After `read(2)` on a stream containing `abcdef`,
 > it returns `cdef`. A second `getContents()` returns `''`.

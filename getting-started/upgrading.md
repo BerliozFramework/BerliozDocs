@@ -47,6 +47,30 @@ The features below are deprecated too, without an announced removal version. Sto
 
 ---
 
+## Upgrading from version 3.4 to 3.5
+
+Version 3.5 only contains fixes. Some of them change a behavior your project may rely on: read the entries for the
+features you use.
+
+### Behavior changes
+
+- **Route paths:** Move regular expressions in literal path text into `{name:regex}` placeholders and remove manual
+  escaping such as `\.`. See [Route attributes](../components/router.md#attributes).
+- **Created resources:** If you relied on the client following `Location` on `201 Created`, request the created
+  resource explicitly. See [Redirect security](../components/http-client.md#redirect-security).
+- **Stream reads:** After `$stream->write('x')` at the end of a stream, `$stream->getContents()` returns `''`. To
+  read the whole body of a seekable stream, use `(string) $stream` or call `rewind()` before `getContents()`. See
+  [Reading a stream](../components/http-message.md#reading-a-stream).
+- **Appending to a body:** A stream created from a string starts at position zero, so an immediate `write()`
+  overwrites the first bytes. To append to the existing body, call `$stream->seek(0, SEEK_END)` before writing. See
+  [Reading a stream](../components/http-message.md#reading-a-stream).
+- **Deleted Redis jobs:** `RedisQueue` now stores the metadata of each deleted job in its own key,
+  `<name>:deleted:<jobId>`, instead of the `<name>:deleted` hash. If you read this metadata directly in Redis, use
+  `GET <name>:deleted:<jobId>`, and fall back to `HGET <name>:deleted <jobId>` for the jobs deleted before the
+  upgrade. See [RedisQueue](../components/queue-manager.md#redisqueue).
+
+---
+
 ## Upgrading from version 3.3 to 3.4
 
 Start with the required actions. Then read the behavior changes for the features you use, and plan the deprecations
@@ -81,11 +105,7 @@ before version 4. The last part only concerns you if you extend framework classe
   ([RFC 10008](https://www.rfc-editor.org/info/rfc10008/)). If such a controller reads the request body, it now
   receives `QUERY` requests too: restrict `method` on routes that must not accept them, and reject a `QUERY` request
   without `Content-Type`, or use the `acceptQuery` route option. See [QUERY method](../http/routing.md#query-method).
-- **Route paths** *(since version 3.4.1)*: Move regular expressions in literal path text into `{name:regex}`
-  placeholders and remove manual escaping such as `\.`. See [Route attributes](../components/router.md#attributes).
 - **HTTP client redirections:** `QUERY` requests now keep their method and body on 301 and 302 redirections.
-- **Created resources** *(since version 3.4.1)*: If you relied on the client following `Location` on `201 Created`,
-  request the created resource explicitly. See [Redirect security](../components/http-client.md#redirect-security).
 - **HTTP client transport credentials:** The TLS client certificate of the context and the credential options of
   `CurlAdapter` (`CURLOPT_USERPWD`, `CURLOPT_XOAUTH2_BEARER`, `CURLOPT_COOKIE`...) are no longer sent once a redirect
   leaves the origin of the initial request. If a redirect to another origin needs them, list this origin in the
@@ -102,12 +122,6 @@ before version 4. The last part only concerns you if you extend framework classe
 - **Multipart bodies:** `MultipartStream` now throws an `InvalidArgumentException` for an invalid boundary, part
   header name or part header value, and percent-encodes `"`, `\`, CR and LF in field names and file names. See
   [HTTP Message](../components/http-message.md).
-- **Stream reads** *(since version 3.4.1)*: After `$stream->write('x')` at the end of a stream,
-  `$stream->getContents()` returns `''`. To read the whole body of a seekable stream, use `(string) $stream` or
-  call `rewind()` before `getContents()`. See [Reading a stream](../components/http-message.md#reading-a-stream).
-- **Appending to a body** *(since version 3.4.1)*: A stream created from a string starts at position zero, so an
-  immediate `write()` overwrites the first bytes. To append to the existing body, call `$stream->seek(0, SEEK_END)`
-  before writing. See [Reading a stream](../components/http-message.md#reading-a-stream).
 - **Malformed request bodies:** A malformed body of the incoming request, such as invalid JSON, now produces a `400`
   error instead of a `500`: the error handler configured for `400` renders it, and it is no longer written to the
   error log. `getParsedBody()` throws a `MalformedBodyException`, which extends `RuntimeException`, so existing

@@ -43,7 +43,7 @@ print $response->getBody();
 
 #### Non-seekable request bodies
 
-> 🆕 **Info**: *Since version 3.4.1*
+> 🆕 **Info**: *Since version 3.5*
 
 If the body of your request is a stream that cannot be rewound, such as a socket or a pipe, the client copies it
 before it sends the request. The copy stays in memory up to 2 MB, then moves to a temporary file.
@@ -160,7 +160,7 @@ exceptions implement the PSR-18 `Psr\Http\Client\ClientExceptionInterface`.
 - If the exception has a response, it returns the HTTP status code.
 - If the cURL adapter reports the failure, it returns the cURL error number, for example `28`
   (`CURLE_OPERATION_TIMEDOUT`) for a timeout or `7` (`CURLE_COULDNT_CONNECT`) for a refused connection
-  *(since version 3.4.1)*. Before version 3.4.1, it returns `0`.
+  *(since version 3.5)*. Before version 3.5, it returns `0`.
 - In every other case, it returns `0`: a failure reported by the stream adapter, or an error the client detects
   itself, such as an invalid proxy or too many redirections.
 
@@ -280,7 +280,7 @@ value throws a `RequestException` naming the variable.
 The client follows responses with a `Location` header for status codes 301, 302, 303, 307 and 308 by default.
 Set `followLocation` to `false` to return the response without following it.
 
-> 🆕 **Info**: *Since version 3.4.1*
+> 🆕 **Info**: *Since version 3.5*
 >
 > The client returns a `201 Created` response as received, including its body and `Location` header.
 > To fetch the created resource, send a separate request to the URI identified by `Location`.
