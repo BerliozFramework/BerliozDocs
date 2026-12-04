@@ -18,7 +18,7 @@ Use composer to install package:
 composer require berlioz/atlas-package
 ```
 
-For more detail package installation, referred to the [package description](packages.md) page.
+For more detail package installation, referred to the [package description](../packages.md) page.
 
 ## Configuration
 
