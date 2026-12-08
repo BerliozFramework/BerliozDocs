@@ -2,6 +2,7 @@
 breadcrumb:
   - HTTP Website
   - Error handler
+summary-order: 2; 5
 keywords:
   - exception
   - error

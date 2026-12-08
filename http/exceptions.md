@@ -2,6 +2,7 @@
 breadcrumb:
   - HTTP Website
   - Exceptions
+summary-order: 2; 6
 keywords:
   - exception
   - error
